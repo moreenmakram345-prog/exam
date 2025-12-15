@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<title>🎮 مغامرة الطاقة – علوم أولى إعدادي</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<style>
+body{
+font-family:Cairo,sans-serif;
+background:linear-gradient(to left,#e3f2fd,#f1f8e9);
+padding:20px
+}
+.container{
+max-width:900px;margin:auto;
+background:#fff;padding:25px;
+border-radius:16px;
+box-shadow:0 10px 30px rgba(0,0,0,.15)
+}
+h1,h2{text-align:center}
+.lesson-btn{
+width:100%;padding:15px;margin:10px 0;
+border:none;border-radius:12px;
+background:#2196f3;color:#fff;
+font-size:18px;cursor:pointer
+}
+.locked{background:#bbb;cursor:not-allowed}
+
+.progress{height:16px;background:#eee;border-radius:10px;margin:15px 0}
+.progress div{height:100%;background:#4caf50;width:0%}
+
+.question{font-size:20px;margin:15px 0}
+
+.answers button{
+width:100%;padding:12px;margin:6px 0;
+border:none;border-radius:10px;
+background:#f5f5f5;font-size:16px;cursor:pointer
+}
+.answers button:hover{background:#e3f2fd}
+
+.feedback{text-align:center;font-size:18px;margin-top:6px}
+.correct{color:green}
+.wrong{color:red}
+.bonus{color:#9c27b0;font-weight:bold}
+
+.stars{text-align:center;font-size:26px;color:#ff9800;margin-bottom:10px}
+</style>
+</head>
+
+<body>
+<div class="container">
+
+<h1>🎮 مغامرة الطاقة</h1>
+
+<div id="menu">
+<button class="lesson-btn" onclick="startLesson(0)">⚡ مفهوم الطاقة</button>
+<button class="lesson-btn locked" id="l2">🌞 الطاقة المتجددة</button>
+<button class="lesson-btn locked" id="l3">🔥 الطاقة غير المتجددة</button>
+</div>
+
+<div id="quiz" style="display:none">
+<h2 id="lessonTitle"></h2>
+
+<div class="progress"><div id="bar"></div></div>
+<div class="stars" id="stars"></div>
+
+<div class="question" id="question"></div>
+<div class="answers" id="answers"></div>
+
+<div class="feedback" id="feedback"></div>
+<div class="feedback" id="pointsMsg"></div>
+</div>
+
+</div>
+
+<audio id="ding">
+<source src="https://assets.mixkit.co/sfx/preview/mixkit-correct-answer-tone-2870.mp3">
+</audio>
+
+<script>
+// ====== دالة إنشاء سؤال مع ترتيب عشوائي ======
+function makeQuestion(q,correct,wrongs){
+let answers=[correct,...wrongs].sort(()=>Math.random()-0.5);
+return{q,answers,correct};
+}
+
+// ====== بنوك الأسئلة ======
+const lesson1Questions=[
+makeQuestion("ما المقصود بالطاقة؟","القدرة على بذل شغل",["مادة","وقود","غاز"]),
+makeQuestion("تشغيل الأجهزة يحتاج إلى؟","طاقة",["ماء","هواء","ثبات"]),
+makeQuestion("أي مما يلي يستخدم طاقة؟","السيارة",["الكتاب","الحجر","الكرسي"]),
+makeQuestion("الكهرباء نوع من؟","الطاقة",["المادة","الضوء فقط","الحرارة فقط"]),
+makeQuestion("الإنسان يحصل على الطاقة من؟","الغذاء",["الهواء","الملابس","الماء"]),
+makeQuestion("الطاقة ضرورية لحدوث؟","الحركة",["السكون","الصمت","الظل"]),
+makeQuestion("تشغيل المروحة يحتاج؟","طاقة كهربائية",["طاقة عضلية","ماء","هواء"]),
+makeQuestion("الحرارة شكل من أشكال؟","الطاقة",["المادة","الكتلة","الوزن"]),
+makeQuestion("بدون طاقة لا تحدث؟","حركة",["ثبات","سكون","ظل"]),
+makeQuestion("الضوء يعد من؟","الطاقة",["المادة","الحجم","الوزن"])
+];
+
+const lesson2Questions=[
+makeQuestion("أي مصدر طاقة متجدد؟","الشمس",["الفحم","البترول","الغاز"]),
+makeQuestion("طاقة الرياح تعتمد على؟","الهواء",["الماء","الوقود","النار"]),
+makeQuestion("من مميزات الطاقة المتجددة؟","لا تنفد",["تنفد","تلوث","ضارة"]),
+makeQuestion("الطاقة الشمسية مصدرها؟","الشمس",["الأرض","القمر","الوقود"]),
+makeQuestion("طاقة المياه تنتج من؟","السدود",["المناجم","الآبار","الصحارى"]),
+makeQuestion("الطاقة المتجددة صديقة لـ؟","البيئة",["التلوث","الحرائق","الضوضاء"]),
+makeQuestion("أي طاقة لا تسبب تلوث؟","الرياح",["الفحم","الديزل","البترول"]),
+makeQuestion("الألواح الشمسية تحول؟","الضوء إلى كهرباء",["الماء","الحرارة فقط","الهواء"]),
+makeQuestion("من مصادر الطاقة النظيفة؟","الشمس",["الفحم","الجاز","الديزل"]),
+makeQuestion("الطاقة المتجددة تستخدم في؟","توليد الكهرباء",["الملابس","الطعام","الهواء"])
+];
+
+const lesson3Questions=[
+makeQuestion("أي مصدر غير متجدد؟","الفحم",["الشمس","الرياح","الماء"]),
+makeQuestion("البترول من مصادر الطاقة؟","غير المتجددة",["المتجددة","النظيفة","الدائمة"]),
+makeQuestion("الغاز الطبيعي يستخدم في؟","الطهي",["السباحة","الرسم","الزراعة"]),
+makeQuestion("الفحم يُستخرج من؟","باطن الأرض",["الهواء","البحر","الشمس"]),
+makeQuestion("الطاقة غير المتجددة؟","تنفد",["تتجدد","تزداد","تتكاثر"]),
+makeQuestion("من عيوب الطاقة غير المتجددة؟","تلوث البيئة",["نظيفة","آمنة","دائمة"]),
+makeQuestion("البترول يدخل في صناعة؟","الوقود",["الماء","الهواء","الخبز"]),
+makeQuestion("الغاز الطبيعي من؟","الوقود الأحفوري",["الرياح","الشمس","المياه"]),
+makeQuestion("الطاقة غير المتجددة تؤثر على؟","البيئة",["الفضاء","الليل","الظل"]),
+makeQuestion("أي مما يلي وقود أحفوري؟","الفحم",["الشمس","الرياح","الماء"])
+];
+
+// ====== الدروس ======
+const lessons=[
+{title:"مفهوم الطاقة",questions:lesson1Questions.sort(()=>0.5-Math.random())},
+{title:"الطاقة المتجددة",questions:lesson2Questions.sort(()=>0.5-Math.random())},
+{title:"الطاقة غير المتجددة",questions:lesson3Questions.sort(()=>0.5-Math.random())}
+];
+
+// ====== متغيرات ======
+let lessonIndex=0,qIndex=0;
+let starsCount=5;
+let streak=0;
+
+// ====== تشغيل درس ======
+function startLesson(i){
+lessonIndex=i;
+qIndex=0;
+starsCount=5;
+streak=0;
+menu.style.display="none";
+quiz.style.display="block";
+lessonTitle.innerText="📘 "+lessons[i].title;
+updateStars();
+loadQ();
+}
+
+// ====== تحميل سؤال ======
+function loadQ(){
+let q=lessons[lessonIndex].questions[qIndex];
+question.innerText=q.q;
+answers.innerHTML="";
+feedback.innerText="";
+pointsMsg.innerText="";
+q.answers.forEach(ans=>{
+let b=document.createElement("button");
+b.innerText=ans;
+b.onclick=()=>check(ans,q.correct);
+answers.appendChild(b);
+});
+bar.style.width=(qIndex/lessons[lessonIndex].questions.length*100)+"%";
+}
+
+// ====== تحديث النجوم ======
+function updateStars(){
+stars.innerText="⭐".repeat(starsCount);
+}
+
+// ====== فحص الإجابة ======
+function check(ans,correct){
+if(ans===correct){
+ding.play();
+starsCount++;
+streak++;
+feedback.innerText="✔ صح";
+feedback.className="feedback correct";
+pointsMsg.innerText="+⭐";
+
+if(streak===3){
+starsCount+=2;
+pointsMsg.innerText="🏆 بونص +⭐⭐";
+pointsMsg.className="feedback bonus";
+streak=0;
+}
+}else{
+streak=0;
+starsCount=Math.max(0,starsCount-1);
+feedback.innerText="✖ خطأ";
+feedback.className="feedback wrong";
+pointsMsg.innerText="—";
+}
+updateStars();
+qIndex++;
+setTimeout(()=>{
+qIndex<lessons[lessonIndex].questions.length?loadQ():finish();
+},800);
+}
+
+// ====== نهاية الدرس ======
+function finish(){
+quiz.style.display="none";
+menu.style.display="block";
+if(starsCount>=12){
+if(lessonIndex===0){
+l2.classList.remove("locked");
+l2.onclick=()=>startLesson(1);
+}
+if(lessonIndex===1){
+l3.classList.remove("locked");
+l3.onclick=()=>startLesson(2);
+}
+alert("🎉 تم فتح الدرس التالي");
+}else{
+alert("❌ حاول مرة أخرى");
+}
+}
+</script>
+
+</body>
+</html>
